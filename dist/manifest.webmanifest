@@ -1,7 +1,7 @@
 {
  "id": "/",
- "name": "Riposte: Frontline",
- "short_name": "Riposte",
+ "name": "GUESS PVP",
+ "short_name": "GUESS PVP",
  "description": "FPS en ligne dans le navigateur : solo contre des bots ou en ligne entre amis.",
  "start_url": "./",
  "scope": "./",

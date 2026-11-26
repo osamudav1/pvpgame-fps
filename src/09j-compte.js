@@ -272,10 +272,10 @@ function acctRenderCode(body, sub) {
   $('acCodeSave').addEventListener('click', () => {
     sfxUi('click');
     const u = ACCT.user ? ACCT.user.username : '';
-    const txt = ['Riposte: Frontline', _t('Nom d\u0027utilisateur : {0}', u), _t('Code de secours : {0}', ACCT.code), _t('Donné le {0}', fmtDate(new Date(), { day: 'numeric', month: 'long', year: 'numeric' })), '',
+    const txt = ['GUESS PVP', _t('Nom d\u0027utilisateur : {0}', u), _t('Code de secours : {0}', ACCT.code), _t('Donné le {0}', fmtDate(new Date(), { day: 'numeric', month: 'long', year: 'numeric' })), '',
       _t('Il sert à choisir un nouveau mot de passe si vous oubliez le vôtre (Connexion, "Mot de passe oublié ?"). Il ne sert qu\u0027une fois. Un nouveau code vous est alors donné.')].join('\n');
     const url = URL.createObjectURL(new Blob([txt + '\n'], { type: 'text/plain;charset=utf-8' })), a = document.createElement('a');
-    a.href = url; a.download = _t('riposte-frontline-code-de-secours.txt'); document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000);
+    a.href = url; a.download = _t('guess-pvp-recovery-code.txt'); document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000);
     msg(_t('Téléchargement demandé : vérifiez que le fichier est bien enregistré, sinon copiez le code ou notez-le à la main.'));
   });
   body.querySelector('form').addEventListener('submit', (e) => {
@@ -389,7 +389,7 @@ function acctRenderProfile(body, sub) {
     try {
       const r = await fetch('/api/account-export', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: '{}' });
       if (!r.ok) throw new Error();
-      const url = URL.createObjectURL(await r.blob()), a = document.createElement('a'); a.href = url; a.download = 'riposte-frontline-mes-donnees.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000);
+      const url = URL.createObjectURL(await r.blob()), a = document.createElement('a'); a.href = url; a.download = 'guess-pvp-my-data.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000);
     } catch (e) { ACCT.err = _t('Export impossible : réessayez.'); $('acErr').textContent = ACCT.err; }
   });
   $('acDel').addEventListener('submit', async (e) => {

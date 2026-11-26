@@ -1,5 +1,5 @@
 #!/bin/bash
-# Riposte: Frontline sur Steam Deck : installation dans Steam, en mode Bureau (README « Steam Deck »).
+# GUESS PVP sur Steam Deck : installation dans Steam, en mode Bureau (README « Steam Deck »).
 # Lancé par le fichier « Installer Riposte » que le jeu télécharge (bouton du menu principal sur Steam Deck), ou à la main :
 #   curl -fsSL https://www.playriposte.com/deck/installer.sh | bash
 #   bash installer.sh [adresse du jeu] [--desinstaller]
@@ -20,7 +20,7 @@ for a in "$@"; do
 done
 # https seulement (http pour un essai sur cette machine : tools/dev/check_deck.py) : le lanceur et ce qu'il télécharge ne passent pas en clair
 if ! [[ "$SITE" =~ ^https://[A-Za-z0-9.:-]+$ || "$SITE" =~ ^http://(127\.0\.0\.1|localhost)(:[0-9]+)?$ ]]; then echo "Adresse invalide : $SITE"; exit 1; fi
-APP="Riposte: Frontline"
+APP="GUESS PVP"
 DIR="$HOME/.local/share/riposte-frontline"
 TEST="${RIPOSTE_DECK_TEST:-}"
 FR=; case "${LANG:-}${LC_ALL:-}" in fr*|*fr_*) FR=1 ;; esac

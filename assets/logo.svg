@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="230" viewBox="0 0 1000 230">
+  <defs>
+    <filter id="shadow" x="-10%" y="-20%" width="120%" height="150%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="3" result="blur"/>
+      <feOffset dy="4" result="off"/>
+      <feColorMatrix in="off" type="matrix" values="0 0 0 0 0.05 0 0 0 0 0.05 0 0 0 0 0.04 0 0 0 .75 0"/>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <g filter="url(#shadow)" font-family="Impact, 'Arial Black', sans-serif" text-anchor="middle">
+    <text x="500" y="118" font-size="112" letter-spacing="3" fill="#f5f5f2" stroke="#343633" stroke-width="9" paint-order="stroke">GUESS PVP</text>
+    <path d="M88 154 H382 L350 176 H62 Z M618 154 H912 L938 176 H650 Z" fill="#e8bd2e" stroke="#5c4b12" stroke-width="4"/>
+    <text x="500" y="204" font-size="38" letter-spacing="6" fill="#f5f5f2" stroke="#343633" stroke-width="3" paint-order="stroke">Fd - @osamu1123</text>
+  </g>
+</svg>
