@@ -781,7 +781,7 @@ Jeu, audio, vidéo, commandes ⇒ Game, audio, video, controls
 Nouveautés ⇒ What's new
 Confidentialité et conditions ⇒ Privacy and terms
 Code source ⇒ Source code
-Vibe codé avec Claude Code par BenDBS ⇒ Vibe coded with Claude Code by BenDBS
+Powered By @osamu1123 ⇒ Powered By @osamu1123
 Textures et ciels : Poly Haven et ambientCG. Éclairage : HDRI Poly Haven via @pmndrs/assets. Toutes sous licence CC0. ⇒ Textures and skies: Poly Haven and ambientCG. Lighting: Poly Haven HDRI via @pmndrs/assets. All under the CC0 license.
 Carte ⇒ Map
 Mode ⇒ Mode
