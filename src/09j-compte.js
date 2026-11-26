@@ -16,7 +16,7 @@
    ========================================================================== */
 const ACCT = {
   state: 'init', // init, ready (serveur joignable) ou off (comptes indisponibles : rien n'est exigé)
-  user: null, level: null, stats: null, recent: [],
+  user: null, level: null, stats: null, recent: [], access: null,
   view: 'login', err: '', note: '', busy: false, match: null, salon: '', ready: null, draft: {},
   code: '', codeNote: '', codeThen: null, // code de secours à montrer (voir acctShowCode), annonce au-dessus, suite une fois noté
 };
@@ -43,10 +43,11 @@ async function acctApi(name, body, ms = 12000) {
 }
 function acctApply(d) {
   ACCT.user = d.user || null; ACCT.level = d.level || null; ACCT.stats = d.stats || null; ACCT.recent = d.recent || [];
+  if (d.access) ACCT.access = d.access;
   if (ACCT.user) acctHintSet({ u: ACCT.user.username, n: ACCT.user.displayName, l: ACCT.level ? ACCT.level.level : 1, a: ACCT.user.avatar || 0, on: true });
   if (ACCT.user && ARS.synced !== ACCT.user.username) { ARS.synced = ACCT.user.username; arsSync(); } // progression des armes du compte, une fois par connexion
 }
-function acctForget() { ACCT.user = null; ACCT.level = null; ACCT.stats = null; ACCT.recent = []; ACCT.view = 'login'; }
+function acctForget() { ACCT.user = null; ACCT.level = null; ACCT.stats = null; ACCT.recent = []; ACCT.access = null; ACCT.view = 'login'; }
 async function acctLoad() {
   // Telegram Mini App login is the only login path on the Railway build. The server
   // verifies initData; the browser never decides whether the Telegram user is valid.
@@ -75,6 +76,7 @@ async function acctLoad() {
 /* Le nom d'affichage sert de pseudo en ligne ; le menu principal et l'écran qui est ouvert suivent */
 function acctChanged() {
   acctChip(); socChanged();
+  if (typeof ownerSetAccess === 'function') ownerSetAccess(ACCT.access);
   classFix(); if (UI.screen === 'classes') classesHeader(); PICKERS.forEach(renderPicker); // le niveau du compte débloque des classes personnalisées
   acctSyncMulti(); netLevelSync(); if (UI.screen === 'multi') netRender(); // (le niveau, monté après une partie, est annoncé au salon)
   if (UI.screen === 'profile') acctRender();

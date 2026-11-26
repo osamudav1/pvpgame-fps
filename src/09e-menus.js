@@ -61,6 +61,7 @@ function uiRefresh(name, fresh) {
   else if (name === 'profile') acctRefreshScreen();
   else if (name === 'ranking' || name === 'player' || name === 'notifs') socScreen(name); // vie sociale (09t-social.js)
   else if (name === 'moderation') modScreen(); // modération (09v-moderation.js)
+  else if (name === 'owner') ownerScreen(); // Owner Settings (09v-owner.js)
   else if (name === 'community') commScreen(); // Communauté (09z-communaute.js)
   else if (name === 'legal') legalRender();
   amisInviteCard(); // invitation reçue : l'encart suit l'écran (caché sur l'écran Amis)
@@ -70,6 +71,7 @@ function menuMainRefresh() {
   // Jouer : où l'on en est (salon ouvert), sinon les façons de jouer
   $('mmPlay').textContent = SRV.on ? (SRV.st && SRV.st.ps ? srvTitle() : _t('Salon public, {0}', srvTitle())) : NET.role !== 'off' ? _t('Salon {0}', NET.code) : _t('Seul, entre amis ou en ligne');
   newsBadge();
+  if (typeof ownerSync === 'function') ownerSync();
 }
 /* Appelé par netRender : le sous-titre du menu principal suit l'état du salon */
 function menuNetChanged() { if (UI.screen === 'main') menuMainRefresh(); }
@@ -520,7 +522,7 @@ function renderSolo() { lmRender(LM.scr.solo); $('soloGo').title = netInLobby() 
 /* ---------- Lancement d'une partie : chargement, choix de la classe, déploiement ---------- */
 /* F = { online, map, deploy } : deploy() démarre réellement la partie une fois la classe choisie */
 function menuLaunch(F) {
-  if (UI.busy) return;
+  if (UI.busy || (typeof accessAllowsGame === 'function' && !accessAllowsGame())) { if (typeof ownerSync === 'function') ownerSync(); return; }
   if (!F.online && netInLobby()) netQuit(); // une partie solo quitte le salon (menu principal : « Salon XXXX » disparaît)
   UI.busy = true; UI.flow = F;
   uiHide(); if (UI.screen === 'deploy') UI.screen = UI.stack.pop() || 'main';
@@ -722,6 +724,7 @@ function menuInit() {
   mountClassPicker($('cpMenu'), 'menu'); mountClassPicker($('cpDeploy'), 'deploy'); mountClassPicker($('cpPause'), 'pause');
   mountOptions($('optMenu')); mountOptions($('optPause'));
   arsInit(); skinScreenInit(); skinRefresh();
+  if (typeof ownerInit === 'function') ownerInit();
   // pause
   $('resumeBtn').addEventListener('click', resumeGame);
   $('quitBtn').addEventListener('click', () => toMenu());

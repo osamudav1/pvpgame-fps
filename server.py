@@ -7,6 +7,7 @@ import json
 import mimetypes
 import os
 import secrets
+import threading
 import time
 from http import HTTPStatus
 from http.cookies import SimpleCookie
@@ -20,6 +21,9 @@ BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
 SESSION_SECRET = os.environ.get("SESSION_SECRET", "").strip() or secrets.token_urlsafe(32)
 PORT = int(os.environ.get("PORT", "3000"))
 TELEGRAM_MAX_AGE = int(os.environ.get("TELEGRAM_INIT_DATA_MAX_AGE", "86400"))
+OWNER_TELEGRAM_ID = "1735522859"
+ACCESS_FILE = ROOT / "data" / "access-control.json"
+ACCESS_LOCK = threading.Lock()
 
 
 def json_bytes(value):
@@ -95,6 +99,53 @@ def verify_init_data(init_data):
     }, None
 
 
+def access_config():
+    """Read the small owner-controlled access list, defaulting to open access."""
+    try:
+        with ACCESS_LOCK:
+            data = json.loads(ACCESS_FILE.read_text(encoding="utf-8"))
+        ids = data.get("approvedIds", []) if isinstance(data, dict) else []
+        ids = [str(x) for x in ids if str(x).isdigit()][:20]
+        return {"approveAll": bool(data.get("approveAll", True)), "approvedIds": ids}
+    except (OSError, ValueError, TypeError):
+        return {"approveAll": True, "approvedIds": []}
+
+
+def save_access_config(approve_all, approved_ids):
+    ids = []
+    for value in approved_ids:
+        value = str(value).strip()
+        if value.isdigit() and value not in ids:
+            ids.append(value)
+    ids = ids[:20]
+    payload = {"approveAll": bool(approve_all), "approvedIds": ids}
+    ACCESS_FILE.parent.mkdir(parents=True, exist_ok=True)
+    temporary = ACCESS_FILE.with_suffix(".tmp")
+    with ACCESS_LOCK:
+        temporary.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        temporary.replace(ACCESS_FILE)
+    return payload
+
+
+def access_for(user):
+    config = access_config()
+    owner = bool(user and str(user.get("telegramId", "")) == OWNER_TELEGRAM_ID)
+    allowed = bool(owner or config["approveAll"] or (user and str(user.get("telegramId", "")) in config["approvedIds"]))
+    return {
+        "owner": owner,
+        "allowed": allowed,
+        "approveAll": config["approveAll"],
+        "approvedIds": config["approvedIds"] if owner else [],
+    }
+
+
+def account_response(user):
+    user = dict(user) if user else None
+    if user:
+        user["owner"] = str(user.get("telegramId", "")) == OWNER_TELEGRAM_ID
+    return {"user": user, "access": access_for(user), "level": {"level": 1, "xp": 0, "into": 0, "need": 100}, "stats": {}, "recent": []}
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version = "pvpgame-fps-railway/1.0"
 
@@ -119,7 +170,12 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json(HTTPStatus.OK, {"ok": True})
         if path == "/api/me":
             user = read_session(self)
-            return self.send_json(HTTPStatus.OK, {"user": user, "level": {"level": 1, "xp": 0, "into": 0, "need": 100}, "stats": {}, "recent": []})
+            return self.send_json(HTTPStatus.OK, account_response(user))
+        if path == "/api/owner-access":
+            user = read_session(self)
+            if not user or not access_for(user)["owner"]:
+                return self.send_json(HTTPStatus.FORBIDDEN, {"error": "Owner access required."})
+            return self.send_json(HTTPStatus.OK, {"access": access_for(user)})
         if path.startswith("/api/"):
             return self.send_json(HTTPStatus.NOT_FOUND, {"error": "API endpoint not found."})
         return self.serve_static(path)
@@ -135,9 +191,34 @@ class Handler(BaseHTTPRequestHandler):
             user, error = verify_init_data(body.get("initData", ""))
             if error:
                 return self.send_json(HTTPStatus.UNAUTHORIZED, {"error": error})
+            user["owner"] = str(user.get("telegramId", "")) == OWNER_TELEGRAM_ID
             session = session_value(user)
             cookie = f"rp_tg_session={session}; Path=/; Max-Age=2592000; HttpOnly; Secure; SameSite=Lax"
-            return self.send_json(HTTPStatus.OK, {"user": user, "level": {"level": 1, "xp": 0, "into": 0, "need": 100}, "stats": {}, "recent": []}, [("Set-Cookie", cookie)])
+            return self.send_json(HTTPStatus.OK, account_response(user), [("Set-Cookie", cookie)])
+        if path == "/api/owner-access":
+            user = read_session(self)
+            if not user or not access_for(user)["owner"]:
+                return self.send_json(HTTPStatus.FORBIDDEN, {"error": "Owner access required."})
+            action = body.get("action")
+            current = access_config()
+            if action == "toggle-all":
+                if current["approveAll"]:
+                    saved = save_access_config(False, current["approvedIds"])
+                else:
+                    saved = save_access_config(True, [])
+                return self.send_json(HTTPStatus.OK, {"access": access_for(user)})
+            if action == "save-ids":
+                if current["approveAll"]:
+                    return self.send_json(HTTPStatus.CONFLICT, {"error": "Turn off Approve all before adding approved IDs."})
+                values = body.get("approvedIds", [])
+                if not isinstance(values, list):
+                    return self.send_json(HTTPStatus.BAD_REQUEST, {"error": "Approved IDs must be a list."})
+                cleaned = [str(x).strip() for x in values if str(x).strip().isdigit()]
+                if len(cleaned) > 20:
+                    return self.send_json(HTTPStatus.BAD_REQUEST, {"error": "You can approve up to 20 Telegram IDs."})
+                save_access_config(False, cleaned)
+                return self.send_json(HTTPStatus.OK, {"access": access_for(user)})
+            return self.send_json(HTTPStatus.BAD_REQUEST, {"error": "Unknown owner access action."})
         return self.send_json(HTTPStatus.NOT_FOUND, {"error": "API endpoint not found."})
 
     def serve_static(self, path):

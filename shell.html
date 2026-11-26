@@ -1167,6 +1167,13 @@ body.padbar .mfoot { bottom: calc(clamp(10px, 2.4vh, 24px) + 34px); } /* (pied d
 /* Nouveautés et « Quoi de neuf » */
 .mbtn .nb { display: inline-block; margin-left: 12px; padding: 2px 9px; vertical-align: middle; font-family: var(--hud); font-style: normal; font-size: 14px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; background: var(--xp); color: var(--ink); }
 .newslist { display: flex; flex-direction: column; gap: 14px; width: 100%; max-width: 920px; }
+.owner-list { display: flex; flex-direction: column; gap: 14px; width: 100%; max-width: 720px; }
+.owner-list textarea { width: 100%; min-height: 180px; box-sizing: border-box; padding: 12px; color: var(--paper); background: rgba(10,11,9,.72); border: 1px solid var(--line-2); font: 600 var(--fs-s)/1.45 var(--hud); resize: vertical; }
+.owner-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+#accessLock { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 24px; background: rgba(7,8,6,.96); text-align: center; }
+#accessLock .card { width: min(560px, 100%); padding: 30px; border: 1px solid var(--acc-line); background: var(--panel); }
+#accessLock h2 { margin: 0; color: var(--acc); font-size: clamp(24px, 4vw, 40px); }
+#accessLock p { margin: 14px 0 0; color: var(--paper); font-size: var(--fs-m); }
 .rel { padding: 18px 24px; background: var(--panel); border: 1px solid var(--line); }
 .rel.latest { border-color: var(--acc-line); }
 .rel-head { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
@@ -2520,6 +2527,7 @@ body.touch #perf { top: auto; right: auto; left: var(--sl); bottom: var(--sb); }
 <body>
 <canvas id="game" aria-label="Vue du jeu"></canvas>
 <div id="menuBg" aria-hidden="true"></div>
+<div id="accessLock" class="hidden" role="alert"><div class="card"><h2>ပြန်လည်ပြုပြင်နေပါသည်</h2><p>ခဏအကြာတွင် ပြန်လည်ဝင်ရောက်ကြည့်ပါ။</p></div></div>
 
 <div id="loading">
   <div class="load-inner">
@@ -2548,6 +2556,7 @@ body.touch #perf { top: auto; right: auto; left: var(--sl); bottom: var(--sb); }
         <button class="mbtn m2" type="button" data-go="skins"><b>Tenues</b><span>Dix tenues, dont six à débloquer</span></button>
         <button class="mbtn m2" type="button" data-go="options"><b>Options</b><span>Jeu, audio, vidéo, commandes</span></button>
         <button class="mbtn m2" type="button" data-go="news"><b>Nouveautés<i class="nb hidden" id="mmNewsBadge">Nouveau</i></b><span id="mmNews"></span></button>
+        <button class="mbtn m2 hidden" type="button" id="ownerBtn" data-go="owner"><b>Owner Settings</b><span>Access control</span></button>
       </nav>
       <div class="pwa-card hidden" id="pwaCard"><p id="pwaTxt">Installez le jeu sur votre écran d'accueil. Plein écran, sans barre d'adresse.</p><div class="btns"><button id="pwaGo" class="btn primary" type="button">Installer</button></div></div>
       <!-- Steam Deck (src/09ra-deck.js) : installation dans Steam depuis le mode Bureau, ou disposition des commandes en mode Jeu -->
@@ -2701,6 +2710,12 @@ body.touch #perf { top: auto; right: auto; left: var(--sl); bottom: var(--sb); }
   <section class="scr" id="scr-news">
     <header class="shead"><button class="back" type="button" data-back>Retour</button><div><h2>Nouveautés</h2><p id="newsSub">Historique des dernières mises à jour</p></div></header>
     <div id="newsList" class="newslist"></div>
+  </section>
+
+  <!-- Owner-only Telegram access controls -->
+  <section class="scr" id="scr-owner">
+    <header class="shead"><button class="back" type="button" data-back>Retour</button><div><h2>Owner Settings</h2><p>Telegram access control</p></div></header>
+    <div class="owner-list" id="ownerBody"></div>
   </section>
 
   <!-- Déploiement : choix de la classe avant d'apparaître -->
