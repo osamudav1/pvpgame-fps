@@ -48,6 +48,16 @@ function acctApply(d) {
 }
 function acctForget() { ACCT.user = null; ACCT.level = null; ACCT.stats = null; ACCT.recent = []; ACCT.view = 'login'; }
 async function acctLoad() {
+  // Telegram Mini App login is the only login path on the Railway build. The server
+  // verifies initData; the browser never decides whether the Telegram user is valid.
+  const tg = window.Telegram && window.Telegram.WebApp;
+  if (tg && tg.initData) {
+    try { tg.ready(); tg.expand(); } catch (e) { /* older Telegram clients */ }
+    const login = await acctApi('telegram-auth', { initData: tg.initData });
+    if (login.ok && login.data) {
+      ACCT.state = 'ready'; acctApply(login.data); acctChanged(); return true;
+    }
+  }
   let r = await acctApi('me');
   // serveur qui se réveille, réseau qui tousse : on réessaie avant de déclarer les comptes indisponibles
   for (const wait of [1200, 3500]) { if (r.ok || (r.status > 0 && r.status < 500) || location.protocol === 'file:') break; await new Promise((x) => setTimeout(x, wait)); r = await acctApi('me'); }
@@ -166,6 +176,12 @@ function acctLegalLinks(body, form) {
 /* Après la connexion ou l'inscription : le salon qui l'attendait (lien d'invitation, menu Multijoueur) */
 function acctSalonGo() { if (ACCT.salon) { const c = ACCT.salon; ACCT.salon = ''; uiGo('multi', false); netJoinCode(c); } }
 function acctRenderAuth(body, sub) {
+  // Telegram-only build: do not expose the legacy username/password forms.
+  sub.textContent = _t('ဝင်ရောက်ရန် Telegram ကိုသုံးပါ');
+  body.innerHTML = `<div class="card ac-form"><h3 class="lbl">${_t('Telegram ဖြင့်အလိုအလျောက်ဝင်ရောက်ခြင်း')}</h3>
+      <p class="hint">${_t('ဒီဂိမ်းကို Telegram Mini App ထဲကနေဖွင့်ရပါမယ်။ Telegram account ကို အလိုအလျောက်ချိတ်ပေးပါမယ်။')}</p>
+      <p class="ac-err" id="acErr" role="alert">${esc(ACCT.err || _t('Telegram ထဲကနေ ပြန်ဖွင့်ပြီး ကြိုးစားပါ။'))}</p></div>`;
+  return;
   const v = ACCT.view, d = ACCT.draft || {};
   const note = ACCT.note ? `<p class="ac-note" role="status">${esc(ACCT.note)}</p>` : '';
   const side = `<div class="card"><h3 class="lbl">${_t('Pourquoi un compte ?')}</h3>
