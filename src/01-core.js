@@ -73,7 +73,7 @@ if (Settings.eco !== true && Settings.eco !== false) { Settings.eco = COARSE; Se
    dynamique l'adapte, sans jamais monter au-delà du profil ; ni occlusion ambiante ni rayons du soleil (deux passes plein écran) ; l'herbe
    en relief reste, allégée par le profil. Minimale choisie reste Minimale (plus légère que tout le reste). Les choix du joueur sont gardés
    et reviennent quand il la désactive. gfxSet : la valeur en vigueur d'un réglage d'image, à lire au lieu de Settings. */
-const ECO_GFX = { quality: 'auto', ao: false, rays: false, grass: false, dynres: !MOBILE_CLARITY };
+const ECO_GFX = { quality: MOBILE_CLARITY ? 'high' : 'auto', ao: false, rays: false, grass: false, dynres: !MOBILE_CLARITY };
 function gfxSet(k) {
   if (!Settings.eco || !(k in ECO_GFX)) return Settings[k];
   return k === 'quality' && Settings.quality === 'ultra' ? 'ultra' : ECO_GFX[k];
@@ -1655,7 +1655,7 @@ function fetchTexPack(key) {
 /* Charge et décode les surfaces demandées dans T ; onOne() après chacune (progression) */
 function loadAssetTextures(T, keys, onOne) {
   const L = new THREE.TextureLoader();
-  const one = (url, srgb) => new Promise((res, rej) => L.load(url, (t) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (srgb) t.encoding = THREE.sRGBEncoding; res(t); }, undefined, rej));
+  const one = (url, srgb) => new Promise((res, rej) => L.load(url, (t) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = MOBILE_CLARITY ? 16 : 8; if (srgb) t.encoding = THREE.sRGBEncoding; res(t); }, undefined, rej));
   return Promise.all(keys.map((k) => fetchTexPack(k)
     .then((d) => d && Promise.all([one(d.map, true), one(d.normal, false), one(d.rough, false)]))
     .then((r) => { if (r) T[k] = { map: r[0], normal: r[1], rough: r[2], asset: true }; })

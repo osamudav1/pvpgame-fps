@@ -22,7 +22,7 @@ function gunSurfTexture() {
   const N = 512, d = new Uint8Array(N * N * 4);
   for (let i = 0; i < d.length; i += 4) { d[i] = 128; d[i + 2] = 128; d[i + 3] = 128; }
   const t = new THREE.DataTexture(d, N, N);
-  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.needsUpdate = true;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = MOBILE_CLARITY ? 16 : 8; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.needsUpdate = true;
   if (!GUN_GRAIN) return t;
   const im = new Image(); im.src = GUN_GRAIN;
   im.decode().then(() => {

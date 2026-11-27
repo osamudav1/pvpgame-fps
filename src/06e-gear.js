@@ -340,7 +340,7 @@ function gearAlbedo(skin, fp) {
   return c;
 }
 const GEAR = { maps: {} };
-const _gearTex = (canvas, srgb) => { const t = new THREE.CanvasTexture(canvas); if (srgb) t.encoding = THREE.sRGBEncoding; t.anisotropy = 8; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; return t; };
+const _gearTex = (canvas, srgb) => { const t = new THREE.CanvasTexture(canvas); if (srgb) t.encoding = THREE.sRGBEncoding; t.anisotropy = MOBILE_CLARITY ? 16 : 8; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; return t; };
 /* Textures d'une tenue (mises en cache) : fp = vue subjective (camouflage plus fin, au plus près de l'écran) */
 function gearTextures(skin, fp) {
   const key = skin + (fp ? 'fp' : 'tp');

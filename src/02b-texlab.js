@@ -313,7 +313,7 @@ function _tlTarget(size, srgb, float) {
   const rt = new THREE.WebGLRenderTarget(size, size, {
     type: float ? THREE.HalfFloatType : THREE.UnsignedByteType, depthBuffer: false, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping,
     minFilter: float ? THREE.LinearFilter : THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: !float,
-    encoding: srgb ? THREE.sRGBEncoding : THREE.LinearEncoding, anisotropy: 8,
+    encoding: srgb ? THREE.sRGBEncoding : THREE.LinearEncoding, anisotropy: MOBILE_CLARITY ? 16 : 8,
   });
   rt.texture.userData.rt = rt; // libérée avec sa cible (freeTexture)
   return rt;
