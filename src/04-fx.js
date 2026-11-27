@@ -167,11 +167,12 @@ class Tracers {
 let FX = null;
 function initFx() {
   FX = {
-    add: new Particles(1400, FXT.glow, true),
-    flash: new Particles(120, FXT.star, true),
-    muzzle: new Particles(48, FXT.flashP, true), // rosaces des tirs vus de loin (01-core.js, flashTex)
-    smoke: new Particles(900, FXT.smoke, false),
-    blood: new Particles(300, FXT.smoke, false),
+    // Keep important hit/muzzle feedback, but cap short-lived mobile particle pools.
+    add: new Particles(COARSE ? 700 : 1400, FXT.glow, true),
+    flash: new Particles(COARSE ? 80 : 120, FXT.star, true),
+    muzzle: new Particles(COARSE ? 32 : 48, FXT.flashP, true), // rosaces des tirs vus de loin (01-core.js, flashTex)
+    smoke: new Particles(COARSE ? 450 : 900, FXT.smoke, false),
+    blood: new Particles(COARSE ? 150 : 300, FXT.smoke, false),
     holes: new Decals(220, FXT.hole, 0.13),
     splats: new Decals(60, FXT.blood, 0.6, { k: 3.2 }), // le sang : rouge sombre, éclairci pour rester rouge une fois multiplié
     scorch: new Decals(20, FXT.scorch, 4.2, { life: 40, fade: 12 }), // une brûlure s'efface en douze secondes, une demi-minute après l'explosion
@@ -185,7 +186,7 @@ function initFx() {
   }
   // poussière en suspension dans la lumière
   // poussière : uniquement autour de la caméra et assez grosse pour ne jamais tomber sous le pixel (sinon elle scintille)
-  const n = 160, g = new THREE.BufferGeometry(), p = new Float32Array(n * 3);
+  const n = COARSE ? 64 : 160, g = new THREE.BufferGeometry(), p = new Float32Array(n * 3);
   for (let i = 0; i < n; i++) { p[i * 3] = rand(-9, 9); p[i * 3 + 1] = rand(0.3, 4); p[i * 3 + 2] = rand(-9, 9); }
   g.setAttribute('position', new THREE.BufferAttribute(p, 3));
   // grains ronds et flous, jamais à moins de 2,5 m de l'œil : près de l'arme, ils passaient pour des pièces du modèle

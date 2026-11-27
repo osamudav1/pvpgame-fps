@@ -580,7 +580,7 @@ const NEAR_SHADOW = new Set(['crate', 'plastic', 'steel', 'rubber', 'burlap', 'p
 /* Matières de la dispersion au sol qui projettent une ombre (les herbes n'en projettent pas) */
 const SCATTER_SHADOW = new Set(['rubble']);
 const WORLD = {
-  bufs: new Map(), force: null, meshes: [], fine: [], scatter: [],
+  bufs: new Map(), force: null, meshes: [], fine: [], scatter: [], detailT: -1, detailX: 0, detailZ: 0, detailKey: '',
   buf(mat, cls, x, y, z) {
     void y;
     const cs = cls === 3 ? CHUNK / 2 : CHUNK; // dispersion : tronçons plus petits, masqués plus finement
@@ -648,6 +648,12 @@ function freeArray() { this.array = null; }
 /* Détails fins masqués au loin (distance selon le profil de qualité) */
 function updateMapDetail() {
   const p = camera.position;
+  // The detail lists are static; avoid walking every mesh every frame while the camera is still.
+  // The short time/distance window is small enough that a chunk is hidden before it enters view.
+  const key = `${RQ.q.detail || 60}|${RQ.q.scatter || 30}|${WORLD.fine.length}|${WORLD.scatter.length}`;
+  const now = performance.now();
+  if (key === WORLD.detailKey && now - WORLD.detailT < 80 && (p.x - WORLD.detailX) ** 2 + (p.z - WORLD.detailZ) ** 2 < 0.16) return;
+  WORLD.detailT = now; WORLD.detailX = p.x; WORLD.detailZ = p.z; WORLD.detailKey = key;
   for (const [list, d] of [[WORLD.fine, RQ.q.detail || 60], [WORLD.scatter, RQ.q.scatter || 30]]) {
     for (const m of list) { const s = m.geometry.boundingSphere; m.visible = p.distanceTo(s.center) - s.radius < d; }
   }

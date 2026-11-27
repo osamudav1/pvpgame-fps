@@ -714,6 +714,13 @@ function botsTick(dt, t) {
   for (let i = 0; i < entities.length; i++) {
     const e = entities[i]; if (e.isPlayer) continue;
     e.hfDt = (e.hfDt || 0) + dt; // (les joueurs distants, créés ailleurs, n'ont pas le champ)
+    // Keep nearby combat responsive; distant mobile bots can share perception/steering work
+    // across frames without changing damage, rules, or accumulated simulation time.
+    if (COARSE && PL.ent && e.alive) {
+      const dx = e.pos.x - PL.ent.pos.x, dz = e.pos.z - PL.ent.pos.z, d2 = dx * dx + dz * dz;
+      const farK = d2 > 4900 ? 3 : d2 > 1600 ? 2 : 1;
+      if (farK > 1 && (frameN + i) % farK !== 0) continue;
+    }
     if (k > 1 && (frameN + i) % k !== 0) continue;
     const d = e.hfDt; e.hfDt = 0; updateBot(e, d, t);
   }
