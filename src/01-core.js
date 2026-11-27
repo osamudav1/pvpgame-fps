@@ -42,6 +42,8 @@ function deckLooksLike() {
 }
 /* Écran tactile comme pointeur principal (téléphone, tablette) : contrôles tactiles (09q-tactile.js) et profil graphique de départ allégé */
 const COARSE = !DECK && typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches && (navigator.maxTouchPoints || 0) > 0;
+// High-density phones get a clarity-first floor; weaker Android devices keep the lower adaptive floor.
+const MOBILE_CLARITY = COARSE && (!/Android/i.test(navigator.userAgent) || (navigator.deviceMemory || 0) >= 6);
 const VIEW = { w: innerWidth, h: innerHeight, set: false }; // taille de la vue 3D (viewSync)
 const Settings = { binds: {}, touch: 'auto', tcRun: 'stick', tcStick: 'float', tcLay: null, aimAssist: 'normal', tpMode: 'auto', tpSeen: false, tpHint: false, tpAuto: true, tpDblAds: true, adsToggle: false, tcAuto: true, tcDblAds: true, tcQuick: true, tcVib: true, tcAlpha: '1', tcV: 0, gfxSafe: false, gfxSafeAuto: '', padSeen: false, padSens: 1.0, padAdsMul: 0.65, adsMul: 1.0, padDead: 0.1, padCurve: 'reactive', padAccel: 'normal', padRun: 'click', padLay: 'default', padVib: true, sens: 1.0, fov: 62, quality: 'auto', dynres: true, eco: null, fpsMax: '0', perf: false, ao: false, rays: true, grass: true, difficulty: 2, loadout: 0, mode: 'tdm', limit: 75, limitFfa: 20, limitDom: 150, minutes: 10, map: 'sable', volume: 0.8, music: 0.5, voice: true, nadeArc: true, invertY: false, fsGame: false, allyMarks: true, hudScale: '1', skin: 'assault', lang: 'auto', sv: 8 };
 try {
@@ -293,7 +295,7 @@ const QUALITY = {
   medium2: { label: _t('Moyenne allégée'), pr: 1.0, scaleMin: 0.65, msaa: 2, shadow: 1536, bloom: true, rays: true, lights: 3, lodPx: 150, detail: 60, scatter: 32, pom: [0, 0, 1, 0], grass: [0.65, 28, 9] },
   // Profil téléphone équilibré : les détails lointains et l'herbe coûtent beaucoup de pixels pour peu de lisibilité ; on les réduit
   // afin de garder une résolution de rendu plus haute et donc une image moins floue sur les écrans haute densité.
-  low: { label: _t('Basse'), pr: GFX_SAFE ? 0.6 : (COARSE ? 0.9 : 0.75), scaleMin: COARSE && !GFX_SAFE ? 0.72 : 0.55, msaa: 0, shadow: GFX_SAFE || COARSE ? 512 : 1024, bloom: false, rays: false, lights: COARSE || GFX_SAFE ? 0 : 2, lodPx: 190, detail: COARSE ? 32 : 40, scatter: COARSE ? 18 : 24, pom: [0, 0, 1, 0], grass: COARSE || GFX_SAFE ? null : [0.5, 22, 7], lean: true },
+  low: { label: _t('Basse'), pr: GFX_SAFE ? 0.6 : (COARSE ? (MOBILE_CLARITY ? 1.0 : 0.9) : 0.75), scaleMin: !GFX_SAFE && MOBILE_CLARITY ? 0.9 : (COARSE ? 0.72 : 0.55), msaa: 0, shadow: GFX_SAFE || COARSE ? 512 : 1024, bloom: false, rays: false, lights: COARSE || GFX_SAFE ? 0 : 2, lodPx: 190, detail: COARSE ? 32 : 40, scatter: COARSE ? 18 : 24, pom: [0, 0, 1, 0], grass: COARSE || GFX_SAFE ? null : [0.5, 22, 7], lean: true },
   // pour les machines trop faibles pour Basse (Intel HD 3000, vieux téléphones) : en plus de Basse, sans éclairs de tir ni gazon, menus détails et
   // dispersion au sol plus proches, modèle détaillé des soldats de plus près, plancher de résolution plus bas ; lancé ainsi, sans ombres calculées
   // (le soleil garde son ombre, cuite dans l'éclairage), sans pré-passe, textures au tiers (ULTRA)
@@ -306,7 +308,7 @@ const QUALITY = {
    montant, en bas). Le mode automatique part du profil de la carte graphique, à la résolution 1 (plus si le temps GPU
    mesuré le permet, jusqu'à la densité de l'écran), et ne remonte jamais au-dessus. Un profil fixe ne fait varier que
    sa résolution (1 à scaleMin). Changer de résolution ne recrée rien (RS) ; changer de profil recrée les cibles. */
-const AUTO_LADDER = [['high', 0.8, 1], ['medium', 1, 1], ['medium2', 0.7, 1], ['low', COARSE ? 0.72 : 0.7, 1], ['ultra', 0.5, 0.7]];
+const AUTO_LADDER = [['high', 0.8, 1], ['medium', 1, 1], ['medium2', 0.7, 1], ['low', MOBILE_CLARITY ? 0.9 : (COARSE ? 0.72 : 0.7), 1], ['ultra', 0.5, 0.7]];
 /* Profil de départ en mode automatique : carte graphique dédiée → Haute, puce intégrée (Intel Iris/UHD,
    Radeon intégrées, Apple M) → Moyenne, téléphone → Basse, rendu logiciel et puce trop faible (GPU_WEAK) → Minimale.
    La résolution dynamique fait le reste. */
