@@ -73,7 +73,7 @@ if (Settings.eco !== true && Settings.eco !== false) { Settings.eco = COARSE; Se
    dynamique l'adapte, sans jamais monter au-delà du profil ; ni occlusion ambiante ni rayons du soleil (deux passes plein écran) ; l'herbe
    en relief reste, allégée par le profil. Minimale choisie reste Minimale (plus légère que tout le reste). Les choix du joueur sont gardés
    et reviennent quand il la désactive. gfxSet : la valeur en vigueur d'un réglage d'image, à lire au lieu de Settings. */
-const ECO_GFX = { quality: 'auto', ao: false, rays: false, grass: false, dynres: true };
+const ECO_GFX = { quality: 'auto', ao: false, rays: false, grass: false, dynres: !MOBILE_CLARITY };
 function gfxSet(k) {
   if (!Settings.eco || !(k in ECO_GFX)) return Settings[k];
   return k === 'quality' && Settings.quality === 'ultra' ? 'ultra' : ECO_GFX[k];

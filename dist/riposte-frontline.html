@@ -2,14 +2,14 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://telegram.org 'sha256-dBWM9XVYSZzv1QH8FAnGx8EvMFYlAB5YZK28MhzLyQc=' 'sha256-rbTaSdDD+Sd+K8IZ66VS79bdI78bN8AwXXyN0/lD5fY=' https://cdn.jsdelivr.net/npm/peerjs@1.5.5/; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.peerjs.com wss://*.peerjs.com stun: turn:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://telegram.org 'sha256-WFAX+r37K+SB37zXttqukfvKdz/CmL8OMOwo7yehodk=' 'sha256-rbTaSdDD+Sd+K8IZ66VS79bdI78bN8AwXXyN0/lD5fY=' https://cdn.jsdelivr.net/npm/peerjs@1.5.5/; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.peerjs.com wss://*.peerjs.com stun: turn:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="GUESS PVP">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="cod-relay" content="">
-<meta name="cod-build" content="3bf9e4e315ef">
+<meta name="cod-build" content="a6d7ae8f9543">
 <meta name="menu-music" content="menu-theme.mp3?v=9d4613b8">
 <title>GUESS PVP, FPS gratuit dans le navigateur</title>
 <!-- Aperçu d'un lien partagé (Discord, WhatsApp, réseaux) et adresse de référence : adresse et image posées par build.py (SITE, assets/apercu.jpg).
@@ -518,7 +518,7 @@ if(s&&s.sv<8){const ren={uav:'ks1',air:'ks2',heli:'ks3'};for(const o of[Settings
 Settings.sv=8;}
 if(Settings.aimAssist!=='off')Settings.aimAssist='normal';}catch(e){}
 if(Settings.eco!==true&&Settings.eco!==false){Settings.eco=COARSE;Settings.ecoAsk=COARSE;}
-const ECO_GFX={quality:'auto',ao:false,rays:false,grass:false,dynres:true};function gfxSet(k){if(!Settings.eco||!(k in ECO_GFX))return Settings[k];return k==='quality'&&Settings.quality==='ultra'?'ultra':ECO_GFX[k];}
+const ECO_GFX={quality:'auto',ao:false,rays:false,grass:false,dynres:!MOBILE_CLARITY};function gfxSet(k){if(!Settings.eco||!(k in ECO_GFX))return Settings[k];return k==='quality'&&Settings.quality==='ultra'?'ultra':ECO_GFX[k];}
 if(!(Settings.tpSens>0))Settings.tpSens=Settings.sens;function saveSettings(){try{localStorage.setItem('dc_settings',JSON.stringify(Settings));}catch(e){}}
 const BUILD=(document.querySelector('meta[name="cod-build"]')||{}).content||'';if(Settings.gfxSafe&&Settings.gfxSafeAuto!=='manual'&&Settings.gfxSafeAuto!==BUILD){Settings.gfxSafe=false;Settings.gfxSafeAuto='';saveSettings();}
 const GFX_SAFE=!!Settings.gfxSafe;function makeNoise(seed){const r=mulberry32(seed),S=256,vals=new Float32Array(S*S);for(let i=0;i<S*S;i++)vals[i]=r();function n(x,y,px,py){const xi=Math.floor(x),yi=Math.floor(y),fx=x-xi,fy=y-yi;const x0=((xi%px)+px)%px,y0=((yi%py)+py)%py,x1=(x0+1)%px,y1=(y0+1)%py;const a=vals[y0*S+x0],b=vals[y0*S+x1],c=vals[y1*S+x0],d=vals[y1*S+x1];const u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v;}
