@@ -71,7 +71,7 @@ if (Settings.eco !== true && Settings.eco !== false) { Settings.eco = COARSE; Se
    dynamique l'adapte, sans jamais monter au-delà du profil ; ni occlusion ambiante ni rayons du soleil (deux passes plein écran) ; l'herbe
    en relief reste, allégée par le profil. Minimale choisie reste Minimale (plus légère que tout le reste). Les choix du joueur sont gardés
    et reviennent quand il la désactive. gfxSet : la valeur en vigueur d'un réglage d'image, à lire au lieu de Settings. */
-const ECO_GFX = { quality: 'auto', ao: false, rays: false, grass: true, dynres: true };
+const ECO_GFX = { quality: 'auto', ao: false, rays: false, grass: false, dynres: true };
 function gfxSet(k) {
   if (!Settings.eco || !(k in ECO_GFX)) return Settings[k];
   return k === 'quality' && Settings.quality === 'ultra' ? 'ultra' : ECO_GFX[k];
@@ -291,7 +291,9 @@ const QUALITY = {
   // palier réservé au mode automatique : sur les puces intégrées, l'anticrénelage 2x coûte nettement moins cher
   // en bande passante que le 4x et laisse une résolution plus haute, avant de devoir passer en Basse
   medium2: { label: _t('Moyenne allégée'), pr: 1.0, scaleMin: 0.65, msaa: 2, shadow: 1536, bloom: true, rays: true, lights: 3, lodPx: 150, detail: 60, scatter: 32, pom: [0, 0, 1, 0], grass: [0.65, 28, 9] },
-  low: { label: _t('Basse'), pr: GFX_SAFE ? 0.6 : 0.75, scaleMin: 0.55, msaa: 0, shadow: GFX_SAFE ? 512 : 1024, bloom: false, rays: false, lights: COARSE || GFX_SAFE ? 0 : 2, lodPx: 180, detail: 40, scatter: 24, pom: [0, 0, 1, 0], grass: [0.5, 22, 7], lean: true },
+  // Profil téléphone équilibré : les détails lointains et l'herbe coûtent beaucoup de pixels pour peu de lisibilité ; on les réduit
+  // afin de garder une résolution de rendu plus haute et donc une image moins floue sur les écrans haute densité.
+  low: { label: _t('Basse'), pr: GFX_SAFE ? 0.6 : (COARSE ? 0.9 : 0.75), scaleMin: COARSE && !GFX_SAFE ? 0.62 : 0.55, msaa: 0, shadow: GFX_SAFE || COARSE ? 512 : 1024, bloom: false, rays: false, lights: COARSE || GFX_SAFE ? 0 : 2, lodPx: 190, detail: COARSE ? 32 : 40, scatter: COARSE ? 18 : 24, pom: [0, 0, 1, 0], grass: COARSE || GFX_SAFE ? null : [0.5, 22, 7], lean: true },
   // pour les machines trop faibles pour Basse (Intel HD 3000, vieux téléphones) : en plus de Basse, sans éclairs de tir ni gazon, menus détails et
   // dispersion au sol plus proches, modèle détaillé des soldats de plus près, plancher de résolution plus bas ; lancé ainsi, sans ombres calculées
   // (le soleil garde son ombre, cuite dans l'éclairage), sans pré-passe, textures au tiers (ULTRA)
@@ -304,7 +306,7 @@ const QUALITY = {
    montant, en bas). Le mode automatique part du profil de la carte graphique, à la résolution 1 (plus si le temps GPU
    mesuré le permet, jusqu'à la densité de l'écran), et ne remonte jamais au-dessus. Un profil fixe ne fait varier que
    sa résolution (1 à scaleMin). Changer de résolution ne recrée rien (RS) ; changer de profil recrée les cibles. */
-const AUTO_LADDER = [['high', 0.8, 1], ['medium', 1, 1], ['medium2', 0.7, 1], ['low', 0.7, 1], ['ultra', 0.5, 0.7]];
+const AUTO_LADDER = [['high', 0.8, 1], ['medium', 1, 1], ['medium2', 0.7, 1], ['low', COARSE ? 0.62 : 0.7, 1], ['ultra', 0.5, 0.7]];
 /* Profil de départ en mode automatique : carte graphique dédiée → Haute, puce intégrée (Intel Iris/UHD,
    Radeon intégrées, Apple M) → Moyenne, téléphone → Basse, rendu logiciel et puce trop faible (GPU_WEAK) → Minimale.
    La résolution dynamique fait le reste. */
