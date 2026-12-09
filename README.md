@@ -30,20 +30,27 @@ The script assembles `dist/riposte-frontline.html`, the game page, along with `d
 loaded when a map starts). Open `dist/riposte-frontline.html` in a recent browser (Chrome, Edge, Firefox) with those folders next to
 it. The `dist/` folder of this repository is already built.
 
-## Cloudflare Pages
+## Cloudflare Worker deployment
 
-This repository includes the Cloudflare Pages settings in `wrangler.toml`. In Cloudflare Pages, use the repository's `main` branch
-with build command `python3 build.py` and output directory `dist`. The build also creates `dist/index.html` and `_headers`, including
-long-lived cache rules for hashed assets. For a local deployment with Wrangler, run:
+The repository now uses one Cloudflare Worker for both the game files and the API. `worker/index.js` serves `dist/` through Workers
+Static Assets and replaces the Python health, Telegram authentication, session, and owner-access routes. Cloudflare D1 stores the
+owner access setting, so the Python service is not needed for those routes.
+
+Create the D1 database and apply its schema once:
 
 ```bash
-npx wrangler pages deploy dist --project-name pvpgame-fps
+npx wrangler d1 create pvpgame-fps
+# Put the returned database_id in wrangler.toml
+npx wrangler d1 migrations apply pvpgame-fps --remote
+npx wrangler secret put TELEGRAM_BOT_TOKEN
+npx wrangler secret put SESSION_SECRET
+python3 build.py
+npx wrangler deploy
 ```
 
-Cloudflare Pages hosts the static game client. The Python service in `server.py` is still required for Telegram accounts, saved
-progress and the optional server-side lobby API; it cannot run as a Python process on Pages. Keep that service on Railway or another
-Python host and configure the frontend/API proxy before enabling those account features. Browser-to-browser matches using PeerJS
-continue to work from the static Pages deployment without that backend.
+The Worker serves the static game and `/api/*` from the same Cloudflare hostname. Browser-to-browser matches using PeerJS continue to
+work. The repository snapshot does not include the original production account database or the separate authoritative relay server;
+the Worker implements the API that is present in `server.py` and keeps unknown API routes returning a safe 404.
 
 ## How the code is organized
 
