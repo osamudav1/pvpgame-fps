@@ -262,6 +262,29 @@ print("CSP :",len(inline),"scripts en ligne,",("relais "+host) if relay else "Pe
 os.makedirs("dist", exist_ok=True)
 open("dist/riposte-frontline.html","w",encoding="utf-8").write(html)
 with open("dist/version.json","w",encoding="utf-8") as f: f.write(json.dumps({"build":build_id,"version":log[0]["version"]})+"\n")
+# Cloudflare Pages serves index.html at the site root. Keep the canonical game filename as well for the
+# existing Python/Railway server and direct links, while Pages gets a normal static entry point.
+shutil.copyfile("dist/riposte-frontline.html","dist/index.html")
+open("dist/_headers","w",encoding="utf-8").write("""/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+/tex/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/sfx/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/maps/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/icons/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/version.json
+  Cache-Control: no-store
+""")
 # Serveur de jeu (serveur/, voir serveur/README.md) : son code est publié avec le jeu dans dist/serveur/ (le serveur s'y met à
 # jour seul, riposte-maj), et serveur/installer.sh, le script à coller à la création du serveur, est refait ici : il embarque
 # le même code. Version : condensat des fichiers. Absent (copie publique du code,

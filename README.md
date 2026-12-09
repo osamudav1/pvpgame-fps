@@ -30,6 +30,21 @@ The script assembles `dist/riposte-frontline.html`, the game page, along with `d
 loaded when a map starts). Open `dist/riposte-frontline.html` in a recent browser (Chrome, Edge, Firefox) with those folders next to
 it. The `dist/` folder of this repository is already built.
 
+## Cloudflare Pages
+
+This repository includes the Cloudflare Pages settings in `wrangler.toml`. In Cloudflare Pages, use the repository's `main` branch
+with build command `python3 build.py` and output directory `dist`. The build also creates `dist/index.html` and `_headers`, including
+long-lived cache rules for hashed assets. For a local deployment with Wrangler, run:
+
+```bash
+npx wrangler pages deploy dist --project-name pvpgame-fps
+```
+
+Cloudflare Pages hosts the static game client. The Python service in `server.py` is still required for Telegram accounts, saved
+progress and the optional server-side lobby API; it cannot run as a Python process on Pages. Keep that service on Railway or another
+Python host and configure the frontend/API proxy before enabling those account features. Browser-to-browser matches using PeerJS
+continue to work from the static Pages deployment without that backend.
+
 ## How the code is organized
 
 The game is written in French: code, comments and tool output. `src/*.js` is joined in alphabetical order, then injected into
